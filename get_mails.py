@@ -2,7 +2,7 @@ import click
 import requests
 import sys
 from datetime import datetime
-
+import os
 
 class ElabFTW:
     """Class for interacting with an ElabFTW server."""
