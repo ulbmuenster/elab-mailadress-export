@@ -122,6 +122,11 @@ def save_to_textfile(userlist, type):
 
 @click.command()
 def start():
+    
+    output_dir = os.path.join(os.path.dirname(__file__), "output")
+    if not os.path.exists(output_dir):
+        os.makedirs(output_dir)
+
     system = click.prompt("Staging (1) or Production (2)?", type=int)
     if system == 1:
         ELABFTW_HOST = "https://elab-staging.uni-muenster.de/"
