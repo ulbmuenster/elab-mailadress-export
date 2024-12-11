@@ -105,7 +105,7 @@ def connect_to_elabftw(ELABFTW_HOST, ELABFTW_APIKEY):
 def save_for_outlook(userlist, type):
     current_date = datetime.now().strftime("%Y-%m-%d")
     with open(f"output/{current_date}_{type}_user_mails_for_outlook.txt", "w") as f:
-        f.write(" ".join([f"{user['email']} ; {user['email']}" for user in userlist]))
+        f.write(" ; ".join(set([user["email"] for user in userlist])))
     print(
         f"{len(userlist)} mail adresses saved to {current_date}_{type}_user_mails_for_outlook.txt"
     )
@@ -114,7 +114,7 @@ def save_for_outlook(userlist, type):
 def save_to_textfile(userlist, type):
     current_date = datetime.now().strftime("%Y-%m-%d")
     with open(f"output/{current_date}_{type}_user_mails.txt", "w") as f:
-        f.write("\n".join([user["email"] for user in userlist]))
+        f.write("\n".join(set([user["email"] for user in userlist])))
     print(
         f"{len(userlist)} mail adresses saved to {current_date}_{type}_user_mails.txt"
     )
