@@ -80,7 +80,7 @@ class ElabFTW:
 
         for user in user_data_list:
             for team in user["teams"]:
-                if team["usergroup"] == 2:
+                if team.get("is_admin") == 1:
                     active_team_leaders.append(user)
                     break
         return active_team_leaders
