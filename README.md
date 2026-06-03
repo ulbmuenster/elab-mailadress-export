@@ -1,30 +1,60 @@
-Dieses Script nutzt die elabFTW API um Listen von Emailadressen zu erzeugen. Es können entweder die Adressen aller aktiven User (= User die sich schon einmal eingeloggt haben) oder die aller aktiven Team-Admins exportiert werden. Als Exportformate stehen bereit;: Textdatei (pro Zeile eine Adresse) für den Import in https://listserv.uni-muenster.de/mailman/admin/elab-info/members/sync oder einen Export für MS Outlook, bei dem die Adressen mit ` ; ` separiert sind.
+# elab-mailadress-export
 
-Die Ausgabedateien landen im Ordner `output`.
+CLI-Tool zum Export von E-Mail-Adressen aus ElabFTW für Mailinglisten.
 
-Man benötigt einen API Key, den man unter https://elab-staging.uni-muenster.de/ucp.php?tab=4 bzw. https://elab.uni-muenster.de/ucp.php?tab=4 erzeugen kann. Er wird am Anfang abgefragt.
+Exportiert Adressen aller aktiven Nutzer, aller Team-Admins oder aller Mitglieder eines bestimmten Teams. Unterstützt Staging (`elab-staging.uni-muenster.de`) und Produktion (`elab.uni-muenster.de`).
 
-Ausgeführt kann das Script entweder lokal (Python muss installiert sein, bspw. mit [pyenv](https://github.com/pyenv/pyenv?tab=readme-ov-file#automatic-installer)) - dann ist `pipenv` zu empfehlen (das muss aber natürlich auch installiert sein). Oder eben über `docker compose` - dann muss das aber auch [installiert](https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository) sein. 
+Ausgabedateien landen im Ordner `output/`.
 
-## Pip
+## Download (Windows)
+
+Unter [Releases](../../releases) steht eine fertige `get_mails.exe` bereit — kein Python nötig.
+
+Nach dem Download starten:
 
 ```
+get_mails.exe
+```
+
+API-Key unter https://elab.uni-muenster.de/ucp.php?tab=4 erzeugen.
+
+## Ausgabeformate
+
+- **Textdatei** (eine Adresse pro Zeile) — für Import in [Mailman](https://listserv.uni-muenster.de/mailman/admin/elab-info/members/sync)
+- **Outlook** (Adressen mit ` ; ` getrennt) — direkt ins An-Feld einfügen
+
+## Lokale Ausführung (Entwicklung)
+
+### uv (empfohlen)
+
+```bash
+uv venv && source .venv/bin/activate
+uv pip install -r requirements.txt
+python get_mails.py
+```
+
+### pip
+
+```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python get_mails.py
-deactivate
 ```
 
-## Pipenv
+### Pipenv
 
-```
+```bash
 pipenv install
 pipenv run python get_mails.py
 ```
 
-## Docker compose
+### Docker Compose
 
-```
+```bash
 docker compose run mailscript
 ```
+
+## Lizenz
+
+MIT
