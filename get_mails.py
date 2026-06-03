@@ -71,7 +71,10 @@ class ElabFTW:
         user_ids = [user["userid"] for user in active_users]
         user_data_list = []
         active_team_leaders = []
-        for user_id in user_ids:
+        total = len(user_ids)
+        for i, user_id in enumerate(user_ids, 1):
+            if i % 50 == 0 or i == total:
+                print(f"Fetching user details: {i}/{total}...")
             user_resp = self.session.get(self.host_url + f"/api/v2/users/{user_id}")
             if user_resp.status_code != 200:
                 print("Error get user object: " + user_resp.text)
@@ -102,28 +105,26 @@ def connect_to_elabftw(ELABFTW_HOST, ELABFTW_APIKEY):
     return elabftw
 
 
-def save_for_outlook(userlist, type):
+def save_for_outlook(userlist, type, output_dir):
     current_date = datetime.now().strftime("%Y-%m-%d")
-    with open(f"output/{current_date}_{type}_user_mails_for_outlook.txt", "w") as f:
+    filename = f"{current_date}_{type}_user_mails_for_outlook.txt"
+    with open(os.path.join(output_dir, filename), "w") as f:
         f.write(" ; ".join(set([user["email"] for user in userlist])))
-    print(
-        f"{len(userlist)} mail adresses saved to {current_date}_{type}_user_mails_for_outlook.txt"
-    )
+    print(f"{len(userlist)} mail adresses saved to {os.path.join(output_dir, filename)}")
 
 
-def save_to_textfile(userlist, type):
+def save_to_textfile(userlist, type, output_dir):
     current_date = datetime.now().strftime("%Y-%m-%d")
-    with open(f"output/{current_date}_{type}_user_mails.txt", "w") as f:
+    filename = f"{current_date}_{type}_user_mails.txt"
+    with open(os.path.join(output_dir, filename), "w") as f:
         f.write("\n".join(set([user["email"] for user in userlist])))
-    print(
-        f"{len(userlist)} mail adresses saved to {current_date}_{type}_user_mails.txt"
-    )
+    print(f"{len(userlist)} mail adresses saved to {os.path.join(output_dir, filename)}")
 
 
 @click.command()
 def start():
     
-    output_dir = os.path.join(os.path.dirname(__file__), "output")
+    output_dir = os.path.join(os.getcwd(), "output")
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
 
@@ -154,9 +155,9 @@ def start():
 
     saving_option = click.prompt("Save to text file (1) or Outlook (2)?", type=int)
     if saving_option == 1:
-        save_to_textfile(userlist, type)
+        save_to_textfile(userlist, type, output_dir)
     elif saving_option == 2:
-        save_for_outlook(userlist, type)
+        save_for_outlook(userlist, type, output_dir)
 
 
 if __name__ == "__main__":
