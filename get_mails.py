@@ -99,6 +99,7 @@ class ElabFTW:
                 if team.get("is_admin") == 1:
                     active_team_leaders.append(user)
                     break
+        print(f"Number of active team leaders: {len(active_team_leaders)}")
         return active_team_leaders
 
 
@@ -121,17 +122,19 @@ def connect_to_elabftw(ELABFTW_HOST, ELABFTW_APIKEY):
 def save_for_outlook(userlist, type, output_dir):
     current_date = datetime.now().strftime("%Y-%m-%d")
     filename = f"{current_date}_{type}_user_mails_for_outlook.txt"
+    emails = set([user["email"] for user in userlist])
     with open(os.path.join(output_dir, filename), "w") as f:
-        f.write(" ; ".join(set([user["email"] for user in userlist])))
-    print(f"{len(userlist)} mail adresses saved to {os.path.join(output_dir, filename)}")
+        f.write(" ; ".join(emails))
+    print(f"{len(emails)} unique mail addresses saved to {os.path.join(output_dir, filename)}")
 
 
 def save_to_textfile(userlist, type, output_dir):
     current_date = datetime.now().strftime("%Y-%m-%d")
     filename = f"{current_date}_{type}_user_mails.txt"
+    emails = set([user["email"] for user in userlist])
     with open(os.path.join(output_dir, filename), "w") as f:
-        f.write("\n".join(set([user["email"] for user in userlist])))
-    print(f"{len(userlist)} mail adresses saved to {os.path.join(output_dir, filename)}")
+        f.write("\n".join(emails))
+    print(f"{len(emails)} unique mail addresses saved to {os.path.join(output_dir, filename)}")
 
 
 @click.command()
