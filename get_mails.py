@@ -1,8 +1,17 @@
 import click
 import requests
 import sys
+import json
 from datetime import datetime
 import os
+
+
+def is_archived(user, teams_is_json=False):
+    """Return True if user is archived in all their teams."""
+    teams = user.get("teams") or []
+    if teams_is_json and isinstance(teams, str):
+        teams = json.loads(teams)
+    return bool(teams) and all(t.get("is_archived") == 1 for t in teams)
 
 class ElabFTW:
     """Class for interacting with an ElabFTW server."""
@@ -61,8 +70,10 @@ class ElabFTW:
         return resp.json()
 
     def get_active_users(self):
-        # Filter users with a last_login date
-        active_users = [user for user in self.all_users if user.get("last_login")]
+        active_users = [
+            user for user in self.all_users
+            if user.get("last_login") and not is_archived(user, teams_is_json=True)
+        ]
         print(f"Number of active users: {len(active_users)}")
         return active_users
 
@@ -82,6 +93,8 @@ class ElabFTW:
                 user_data_list.append(user_resp.json())
 
         for user in user_data_list:
+            if is_archived(user):
+                continue
             for team in user["teams"]:
                 if team.get("is_admin") == 1:
                     active_team_leaders.append(user)
