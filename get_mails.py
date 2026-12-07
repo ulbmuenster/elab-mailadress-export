@@ -13,6 +13,13 @@ def is_archived(user, teams_is_json=False):
         teams = json.loads(teams)
     return bool(teams) and all(t.get("is_archived") == 1 for t in teams)
 
+def exit_with_error(message):
+    print(message)
+    if getattr(sys, "frozen", False):
+        input("\nPress Enter to exit...")
+    sys.exit(1)
+
+
 class ElabFTW:
     """Class for interacting with an ElabFTW server."""
 
@@ -29,7 +36,7 @@ class ElabFTW:
 
         """
         print("Initializing ElabFTW class with user_agent_string: " + user_agent_string)
-        self.host_url = host_url
+        self.host_url = host_url.rstrip("/")
         self.session = requests.Session()
         self.session.headers.update(
             {"Authorization": apikey, "User-Agent": user_agent_string}
@@ -45,17 +52,15 @@ class ElabFTW:
         try:
             resp = self.session.get(self.host_url + "/api/v2/info")
         except requests.exceptions.ConnectionError:
-            print("Error connecting to ElabFTW: Connection refused")
-            sys.exit(1)
+            exit_with_error("Error connecting to ElabFTW: Connection refused")
         else:
             if resp.status_code != 200:
-                print(
+                exit_with_error(
                     "Error connecting to ElabFTW: "
                     + str(resp.status_code)
                     + " "
                     + resp.text
                 )
-                sys.exit(1)
             else:
                 return True
 
@@ -64,8 +69,7 @@ class ElabFTW:
         print("Getting all users from ElabFTW...")
         resp = self.session.get(self.host_url + "/api/v2/users?includeArchived=1")
         if resp.status_code != 200:
-            print("Error getting users: " + resp.text)
-            sys.exit(1)
+            exit_with_error("Error getting users: " + resp.text)
 
         return resp.json()
 
@@ -146,13 +150,13 @@ def start():
 
     system = click.prompt("Staging (1) or Production (2)?", type=int)
     if system == 1:
-        ELABFTW_HOST = "https://elab-staging.uni-muenster.de/"
+        ELABFTW_HOST = "https://elab-staging.uni-muenster.de"
         click.echo(ELABFTW_HOST)
     elif system == 2:
-        ELABFTW_HOST = "https://elab.uni-muenster.de/"
+        ELABFTW_HOST = "https://elab.uni-muenster.de"
         click.echo(ELABFTW_HOST)
     else:
-        click.echo("Invalid option. Please choose 1 (Staging) or 2 (Production).")
+        exit_with_error("Invalid option. Please choose 1 (Staging) or 2 (Production).")
 
     ELABFTW_APIKEY = click.prompt("Please enter your API key", type=str)
     elabftw = connect_to_elabftw(ELABFTW_HOST, ELABFTW_APIKEY)
